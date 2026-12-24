@@ -44,6 +44,11 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ message: err.message || 'Internal server error.' });
 });
 
+if (!process.env.JWT_SECRET) {
+  console.error('Configuration error: JWT_SECRET environment variable is not set.');
+  process.exit(1);
+}
+
 await connectDB();
 
 app.listen(PORT, () => {
