@@ -85,20 +85,24 @@ export function AuthProvider({ children }) {
 
       const targetUrl = url.startsWith('http') ? url : `${API_BASE}${url}`;
       const response = await fetch(targetUrl, { ...options, headers });
-      const data = await response.json().catch(() => ({}));
+      const data = await response.json().catch(() => null);
 
       if (response.status === 401 && token) {
-        clearAuth(data.message || 'Your session has expired. Please log in again.');
+        clearAuth(data?.message || 'Your session has expired. Please log in again.');
       }
 
       if (!response.ok) {
-        const error = new Error(data.message || 'Request failed');
+        const fallbackMessage =
+          response.status >= 500 && !data?.message
+            ? 'Unable to reach the authentication server. Please ensure the backend is running and try again.'
+            : 'Request failed';
+        const error = new Error(data?.message || fallbackMessage);
         error.status = response.status;
-        error.code = data.code;
+        error.code = data?.code;
         throw error;
       }
 
-      return data;
+      return data || {};
     },
     [token, clearAuth]
   );
