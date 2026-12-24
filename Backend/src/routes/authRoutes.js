@@ -25,7 +25,10 @@ const signToken = (user) => {
 
 const hashToken = (rawToken) => crypto.createHash('sha256').update(rawToken).digest('hex');
 
-const getClientBaseUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+const getClientBaseUrl = () => {
+  const firstOrigin = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0];
+  return firstOrigin.trim().replace(/\/$/, '');
+};
 
 /**
  * POST /api/auth/register

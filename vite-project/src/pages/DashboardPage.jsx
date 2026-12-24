@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
   Clock,
   KeyRound,
-  LogOut,
   Shield,
   ShieldCheck,
   User as UserIcon,
@@ -24,8 +22,7 @@ function formatCountdown(ms) {
 }
 
 export default function DashboardPage() {
-  const { user, expiresAt, issuedAt, logout, apiRequest } = useAuth();
-  const navigate = useNavigate();
+  const { user, expiresAt, issuedAt, apiRequest } = useAuth();
 
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -68,11 +65,6 @@ export default function DashboardPage() {
     return () => clearInterval(interval);
   }, [expiresAt]);
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
-  };
-
   const handleFetchAdminStats = async () => {
     setAdminError('');
     setLoadingAdmin(true);
@@ -93,24 +85,6 @@ export default function DashboardPage() {
 
   return (
     <div className="dashboard-shell">
-      <header className="topbar">
-        <div className="brand-header" style={{ marginBottom: 0 }}>
-          <div className="brand-icon">
-            <ShieldCheck size={20} />
-          </div>
-          <span className="brand-title">AuthVault Dashboard</span>
-        </div>
-
-        <div className="topbar-right">
-          <span className={`badge ${profile?.role === 'admin' ? 'badge-admin' : 'badge-user'}`}>
-            {profile?.role || 'user'}
-          </span>
-          <button type="button" className="btn btn-danger" onClick={handleLogout}>
-            <LogOut size={16} /> Logout
-          </button>
-        </div>
-      </header>
-
       <main className="dashboard-main">
         <div className="welcome-banner">
           <h1>{dashboardData?.message || `Welcome back, ${profile?.name || 'User'}!`}</h1>
@@ -150,7 +124,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="info-row">
                     <span className="info-label">Email Status</span>
-                    <span className="info-value" style={{ color: '#6ee7b7' }}>
+                    <span className="info-value" style={{ color: 'var(--primary-deep)', fontWeight: 600 }}>
                       <CheckCircle2 size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} />
                       {profile?.isVerified ? 'Verified' : 'Unverified'}
                     </span>
@@ -181,7 +155,7 @@ export default function DashboardPage() {
                 <div className="info-list">
                   <div className="info-row">
                     <span className="info-label">Token Status</span>
-                    <span className="info-value" style={{ color: '#6ee7b7' }}>
+                    <span className="info-value" style={{ color: 'var(--primary-deep)', fontWeight: 600 }}>
                       Verified &amp; Active
                     </span>
                   </div>

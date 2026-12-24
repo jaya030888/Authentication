@@ -4,6 +4,7 @@ const AuthContext = createContext(null);
 
 const TOKEN_KEY = 'auth_token';
 const USER_KEY = 'auth_user';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 /**
  * Decode the JWT payload without verifying signature (client-side expiry inspection).
@@ -82,7 +83,8 @@ export function AuthProvider({ children }) {
         headers.Authorization = `Bearer ${token}`;
       }
 
-      const response = await fetch(url, { ...options, headers });
+      const targetUrl = url.startsWith('http') ? url : `${API_BASE}${url}`;
+      const response = await fetch(targetUrl, { ...options, headers });
       const data = await response.json().catch(() => ({}));
 
       if (response.status === 401 && token) {
