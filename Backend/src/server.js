@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { connectDB } from './config/db.js';
+import { seedDemoUsers } from './config/seedDemoUsers.js';
 import authRoutes from './routes/authRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 
@@ -58,6 +59,7 @@ if (!process.env.JWT_SECRET) {
 }
 
 await connectDB();
+await seedDemoUsers();
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

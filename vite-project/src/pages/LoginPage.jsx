@@ -187,6 +187,55 @@ export default function LoginPage() {
         <div className="auth-footer">
           Don&apos;t have an account? <Link to="/signup">Create one</Link>
         </div>
+
+        <div
+          style={{
+            marginTop: 20,
+            padding: 14,
+            borderRadius: 12,
+            background: 'var(--surface-elevated)',
+            border: '1px solid var(--border)',
+            fontSize: '0.84rem',
+          }}
+        >
+          <div style={{ fontWeight: 700, marginBottom: 8, color: 'var(--primary-deep)' }}>
+            Demo Accounts (Verified)
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <span>
+                <strong>User:</strong> <code>demo@authvault.com</code> / <code>demo1234</code>
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setEmail('demo@authvault.com');
+                  setPassword('demo1234');
+                  setError('');
+                }}
+              >
+                Use
+              </button>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <span>
+                <strong>Admin:</strong> <code>admin@authvault.com</code> / <code>admin1234</code>
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setEmail('admin@authvault.com');
+                  setPassword('admin1234');
+                  setError('');
+                }}
+              >
+                Use
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
