@@ -22,39 +22,40 @@ export default function Navbar() {
       </Link>
 
       <nav className="topbar-right" aria-label="Primary navigation">
-        {isAuthenticated && user && (
-          <span className={`badge ${user.role === 'admin' ? 'badge-admin' : 'badge-user'}`}>
-            {user.role}
-          </span>
+        {isAuthenticated ? (
+          <>
+            {user && (
+              <span className={`badge ${user.role === 'admin' ? 'badge-admin' : 'badge-user'}`}>
+                {user.role}
+              </span>
+            )}
+            <button
+              type="button"
+              className="btn btn-logout btn-sm"
+              onClick={handleLogout}
+              title="Log out of your account"
+            >
+              <LogOut size={15} /> Log Out
+            </button>
+          </>
+        ) : (
+          <>
+            <Link
+              to="/signup"
+              className={`btn btn-outline btn-sm ${location.pathname === '/signup' ? 'btn-active-nav' : ''}`}
+              style={{ textDecoration: 'none' }}
+            >
+              <UserPlus size={15} /> Sign Up
+            </Link>
+            <Link
+              to="/login"
+              className={`btn btn-aqua btn-sm ${location.pathname === '/login' ? 'btn-active-nav' : ''}`}
+              style={{ textDecoration: 'none' }}
+            >
+              <LogIn size={15} /> Log In
+            </Link>
+          </>
         )}
-
-        {!isAuthenticated && (
-          <Link
-            to="/signup"
-            className={`btn btn-outline btn-sm ${location.pathname === '/signup' ? 'btn-active-nav' : ''}`}
-            style={{ textDecoration: 'none' }}
-          >
-            <UserPlus size={15} /> Sign Up
-          </Link>
-        )}
-
-        <Link
-          to="/login"
-          className={`btn btn-aqua btn-sm ${location.pathname === '/login' ? 'btn-active-nav' : ''}`}
-          style={{ textDecoration: 'none' }}
-        >
-          <LogIn size={15} /> Log In
-        </Link>
-
-        <button
-          type="button"
-          className="btn btn-logout btn-sm"
-          onClick={handleLogout}
-          disabled={!isAuthenticated}
-          title={isAuthenticated ? 'Log out of your account' : 'Log in first to log out'}
-        >
-          <LogOut size={15} /> Log Out
-        </button>
       </nav>
     </header>
   );
