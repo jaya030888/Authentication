@@ -1,10 +1,20 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, Lock, LogIn, ShieldCheck } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Lock,
+  LogIn,
+  Mail,
+  ShieldCheck,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function LoginPage() {
-  const { login, sessionNotice, clearSessionNotice } = useAuth();
+  const { login, resendVerification, sessionNotice, clearSessionNotice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from?.pathname || '/dashboard';
@@ -13,11 +23,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendStatus, setResendStatus] = useState(null);
+  const [resending, setResending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setNeedsVerification(false);
+    setResendStatus(null);
     clearSessionNotice();
 
     if (!email.trim() || !password) {
@@ -31,8 +46,26 @@ export default function LoginPage() {
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
+      if (err.code === 'EMAIL_NOT_VERIFIED') {
+        setNeedsVerification(true);
+      }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const data = await resendVerification(email);
+      setResendStatus({
+        message: data.message,
+        previewUrl: data.emailPreviewUrl,
+      });
+    } catch (err) {
+      setError(err.message || 'Could not resend verification email.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -47,7 +80,7 @@ export default function LoginPage() {
         </div>
 
         <h1 className="auth-heading">Welcome back</h1>
-        <p className="auth-subtitle">Sign in with your email and password to access your dashboard.</p>
+        <p className="auth-subtitle">Sign in with your verified email and password to access your dashboard.</p>
 
         {sessionNotice && (
           <div className="alert alert-warning" role="status">
@@ -57,9 +90,36 @@ export default function LoginPage() {
         )}
 
         {error && (
-          <div className="alert alert-error" role="alert">
-            <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
-            <span>{error}</span>
+          <div className="alert alert-error" role="alert" style={{ flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+              <span>{error}</span>
+            </div>
+            {needsVerification && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={handleResend}
+                disabled={resending}
+                style={{ width: '100%' }}
+              >
+                <Mail size={15} /> {resending ? 'Sending...' : 'Resend verification email'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {resendStatus && (
+          <div className="alert alert-success" role="status" style={{ flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+              <span>{resendStatus.message}</span>
+            </div>
+            {resendStatus.previewUrl && (
+              <a href={resendStatus.previewUrl} target="_blank" rel="noreferrer" style={{ fontSize: '0.85rem' }}>
+                <ExternalLink size={14} style={{ verticalAlign: 'middle' }} /> Open Test Email (Ethereal)
+              </a>
+            )}
           </div>
         )}
 
@@ -81,9 +141,14 @@ export default function LoginPage() {
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="login-password">
-              Password
-            </label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label className="form-label" htmlFor="login-password">
+                Password
+              </label>
+              <Link to="/forgot-password" style={{ fontSize: '0.82rem', marginBottom: 6 }}>
+                Forgot password?
+              </Link>
+            </div>
             <div className="input-wrap">
               <input
                 id="login-password"

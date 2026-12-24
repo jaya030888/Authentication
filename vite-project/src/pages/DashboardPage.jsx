@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
+  CheckCircle2,
   Clock,
   KeyRound,
   LogOut,
@@ -61,7 +62,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!expiresAt) return undefined;
-    setRemainingMs(expiresAt - Date.now());
     const interval = setInterval(() => {
       setRemainingMs(expiresAt - Date.now());
     }, 1000);
@@ -147,6 +147,13 @@ export default function DashboardPage() {
                   <div className="info-row">
                     <span className="info-label">Email</span>
                     <span className="info-value">{profile?.email}</span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Email Status</span>
+                    <span className="info-value" style={{ color: '#6ee7b7' }}>
+                      <CheckCircle2 size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                      {profile?.isVerified ? 'Verified' : 'Unverified'}
+                    </span>
                   </div>
                   <div className="info-row">
                     <span className="info-label">User ID</span>

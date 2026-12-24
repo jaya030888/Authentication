@@ -3,8 +3,11 @@ import './App.css';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
+import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 
 export default function App() {
   const { isAuthenticated } = useAuth();
@@ -23,6 +26,9 @@ export default function App() {
         path="/signup"
         element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <SignupPage />}
       />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="/dashboard"
         element={

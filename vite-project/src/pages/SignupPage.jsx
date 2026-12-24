@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, ShieldCheck, UserPlus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, Eye, EyeOff, Mail, ShieldCheck, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function SignupPage() {
@@ -15,6 +15,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [verificationState, setVerificationState] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,14 +38,63 @@ export default function SignupPage() {
 
     setSubmitting(true);
     try {
-      await register({ name, email, password, role });
-      navigate('/dashboard', { replace: true });
+      const data = await register({ name, email, password, role });
+      if (data.requiresVerification) {
+        setVerificationState({
+          email: data.user?.email || email,
+          message: data.message,
+          previewUrl: data.emailPreviewUrl,
+        });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (verificationState) {
+    return (
+      <div className="auth-shell">
+        <div className="auth-card">
+          <div className="brand-header">
+            <div className="brand-icon">
+              <Mail size={22} />
+            </div>
+            <span className="brand-title">Check your email</span>
+          </div>
+
+          <div className="alert alert-success" role="status">
+            <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+            <span>{verificationState.message}</span>
+          </div>
+
+          <p className="auth-subtitle" style={{ marginBottom: 18 }}>
+            We sent a verification link via Nodemailer to <strong>{verificationState.email}</strong>. Open the link to
+            activate your account before signing in.
+          </p>
+
+          {verificationState.previewUrl && (
+            <a
+              href={verificationState.previewUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-primary"
+              style={{ marginBottom: 12, textDecoration: 'none' }}
+            >
+              <ExternalLink size={16} /> Open Test Email (Ethereal)
+            </a>
+          )}
+
+          <Link to="/login" className="btn btn-outline" style={{ width: '100%', textDecoration: 'none' }}>
+            Go to Sign In
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-shell">
@@ -57,7 +107,7 @@ export default function SignupPage() {
         </div>
 
         <h1 className="auth-heading">Create an account</h1>
-        <p className="auth-subtitle">Sign up to get started with JWT-protected authentication.</p>
+        <p className="auth-subtitle">Sign up to receive a verification email via Nodemailer.</p>
 
         {error && (
           <div className="alert alert-error" role="alert">

@@ -59,8 +59,10 @@ export function AuthProvider({ children }) {
 
     const msUntilExpiry = payload.exp * 1000 - Date.now();
     if (msUntilExpiry <= 0) {
-      clearAuth('Your session has expired. Please log in again.');
-      return undefined;
+      const timer = setTimeout(() => {
+        clearAuth('Your session has expired. Please log in again.');
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
     const timer = setTimeout(() => {
@@ -104,8 +106,38 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: JSON.stringify({ name, email, password, role }),
     });
-    saveAuth(data.token, data.user);
+    if (data.token && data.user) {
+      saveAuth(data.token, data.user);
+    }
     return data;
+  };
+
+  const verifyEmail = useCallback(
+    async (verificationToken) => {
+      return apiRequest(`/api/auth/verify-email?token=${encodeURIComponent(verificationToken)}`);
+    },
+    [apiRequest]
+  );
+
+  const resendVerification = async (email) => {
+    return apiRequest('/api/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  };
+
+  const forgotPassword = async (email) => {
+    return apiRequest('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  };
+
+  const resetPassword = async ({ token: resetToken, password }) => {
+    return apiRequest('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token: resetToken, password }),
+    });
   };
 
   const login = async ({ email, password }) => {
@@ -144,6 +176,10 @@ export function AuthProvider({ children }) {
         sessionNotice,
         clearSessionNotice: () => setSessionNotice(''),
         register,
+        verifyEmail,
+        resendVerification,
+        forgotPassword,
+        resetPassword,
         login,
         logout,
         apiRequest,
